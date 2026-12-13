@@ -10,7 +10,7 @@
  function message(text,error=false){$('message').classList.remove('fading');$('message').textContent=text;$('message').dataset.error=String(error)}
  function stop(){if(stopped)return;stopped=true;ready=false;clearTimeout(bootTimer);clearTimeout(messageTimer);fetchController?.abort();current.clear();try{system?.stop()}catch{};for(const video of document.querySelectorAll('video')){try{video.srcObject?.getTracks().forEach(t=>t.stop());video.pause();video.srcObject=null}catch{}}}
  function back(){finished=true;stop();send('cx-ar-back')}
- function fail(msg){if(finished)return;stop();$('submit').disabled=true;message(msg,true)}
+ function fail(msg){if(finished||stopped)return;stop();$('submit').disabled=true;message(msg,true);$('recognitionLoading').dataset.error='true';$('recognitionLoadingText').textContent=msg;$('recognitionLoading').hidden=false}
  function status(){if(!ready||finished||stopped)return;message(current.size===1?'已辨識到照片，請按「送出答案」確認。':current.size>1?'請一次對準一張照片。':'請將找到的老照片對準鏡頭。')}
  function resetStatusSoon(){clearTimeout(messageTimer);messageTimer=setTimeout(()=>{messageTimer=0;status()},1100)}
  function submit(){if(!ready||finished||stopped)return;clearTimeout(messageTimer);if(current.size!==1){message(current.size?'請一次對準一張照片。':'尚未辨識到照片，請再試一次。');resetStatusSoon();return}
@@ -33,7 +33,7 @@
    scene=document.createElement('a-scene');scene.setAttribute('embedded','');scene.setAttribute('mindar-image',`imageTargetSrc: ${MIND_FILE}; autoStart: false; maxTrack: 1; uiLoading: no; uiScanning: no; uiError: no`);scene.setAttribute('vr-mode-ui','enabled: false');scene.setAttribute('device-orientation-permission-ui','enabled: false');scene.setAttribute('renderer','colorManagement: true; alpha: true');
    const camera=document.createElement('a-camera');camera.setAttribute('position','0 0 0');camera.setAttribute('look-controls','enabled: false');camera.setAttribute('wasd-controls','enabled: false');scene.append(camera);
    for(let i=0;i<count;i++){const entity=document.createElement('a-entity');entity.setAttribute('mindar-image-target',`targetIndex: ${i}`);entity.addEventListener('targetFound',()=>{if(!finished&&!stopped){current.add(i);if(!messageTimer)status()}});entity.addEventListener('targetLost',()=>{current.delete(i);if(!messageTimer)status()});scene.append(entity)}
-   scene.addEventListener('arReady',()=>{if(stopped){try{system?.stop()}catch{};return}clearTimeout(bootTimer);ready=true;$('submit').disabled=false;status()});
+   scene.addEventListener('arReady',()=>{if(stopped){try{system?.stop()}catch{};return}clearTimeout(bootTimer);ready=true;$('recognitionLoading').hidden=true;$('submit').disabled=false;status()});
    scene.addEventListener('arError',()=>fail('無法啟動相機或辨識檔，請確認相機權限與網路後再試。'));
    const start=()=>{if(stopped)return;system=scene.systems['mindar-image-system'];if(!system){fail('相機辨識元件無法啟動。');return}try{Promise.resolve(system.start()).catch(()=>fail('無法啟動相機，請確認相機權限。'))}catch{fail('無法啟動相機，請確認相機權限。')}};
    scene.addEventListener('loaded',start,{once:true});$('sceneHost').append(scene);

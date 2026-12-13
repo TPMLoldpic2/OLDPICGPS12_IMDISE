@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#853a2c"><meta name="cx-game-version" content="V108-AR">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#853a2c"><meta name="cx-game-version" content="V109-AR">
 <title>城西尋影｜街區歷史集章</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <style>
@@ -1501,7 +1501,7 @@ function confirmAr(site){if(arSession||!isLocked(site)||sites[selected]!==site)r
 function launchAr(site){
  if(arSession||!isLocked(site))return;if(!window.isSecureContext){arInfo('請使用 HTTPS 網址開啟遊戲，才能使用尋影相機。');return}
  const nonce=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random().toString(36).slice(2),frame=document.createElement('iframe');
- frame.title='尋影相機';frame.allow='camera';frame.src='./ar-camera.html?'+new URLSearchParams({v:'102',session:nonce,expected:String(site.photos[0].arIndex),count:String(arTasks().length)});
+ frame.title='尋影相機';frame.allow='camera';frame.src='./ar-camera.html?'+new URLSearchParams({v:'109',session:nonce,expected:String(site.photos[0].arIndex),count:String(arTasks().length)});
  const app=document.querySelector('.app');arSession={nonce,frame,site,previousInert:app.hasAttribute('inert'),focus:document.activeElement};app.setAttribute('inert','');$('arOverlay').replaceChildren(frame);$('arOverlay').hidden=false;
 }
 function closeAr(){const session=arSession;if(!session)return;arSession=null;session.frame.remove();$('arOverlay').hidden=true;if(!session.previousInert)document.querySelector('.app').removeAttribute('inert');session.focus?.focus({preventScroll:true})}

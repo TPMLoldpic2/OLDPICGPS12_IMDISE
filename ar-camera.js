@@ -3,6 +3,8 @@
 (()=>{
  const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
  const session=params.get('session'),expected=Number(params.get('expected')),count=Number(params.get('count'));
+ const targetName=(params.get('name')||'').trim();
+ if(targetName){$('targetName').textContent=targetName;$('targetHeading').hidden=false;}
  const MIND_FILE='./targets.mind?v=102';
  let scene=null,system=null,ready=false,finished=false,stopped=false,current=new Set(),messageTimer=0,bootTimer=0,fetchController=null;
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
